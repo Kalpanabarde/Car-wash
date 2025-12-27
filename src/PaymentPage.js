@@ -39,7 +39,7 @@ const handleCompletedPayment = async (method) => {
     };
 
     // Send data to backend
-    const response = await fetch("https://postdata-3.onrender.com/api/orders", {
+    const response = await fetch("http://localhost:4000/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -90,7 +90,7 @@ const handleCompletedPayment = async (method) => {
     };
 
     // Send to backend
-    await fetch("https://postdata-3.onrender.com/api/orders", {
+    await fetch("http://localhost:4000/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

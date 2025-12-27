@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./App.css";
+import axios from "axios";
+
 
 export default function PersonalDetail() {
   const navigate = useNavigate();
@@ -25,6 +27,35 @@ export default function PersonalDetail() {
   const [carForm, setCarForm] = useState({ carName: "", carNumber: "" });
  
   const [selectedCars, setSelectedCars] = useState([]);
+
+
+
+const checkPhoneNumber = async () => {
+    if (formData.phone.length !== 10) return;
+
+    try {
+      const res = await axios.get(
+        `http://localhost:4000/api/customer/by-phone?phone=${formData.phone}`
+      );
+
+      if (res.data.exists) {
+        setIsExisting(true);
+        setFormData(prev => ({
+          ...prev,
+          name: res.data.data.name
+        }));
+        setCars(res.data.data.cars || []);
+     
+      } else {
+        setIsExisting(false);
+        setFormData(prev => ({ ...prev, name: "" }));
+        setCars([]);
+      }
+
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
 
   const handleChange = (e) => {
@@ -85,6 +116,8 @@ const saveCar = () => {
 const handleSubmit = async (e) => {
   e.preventDefault();
 
+  await checkPhoneNumber();
+
   if (selectedCars.length === 0) {
     alert("Please select at least one car");
     return;
@@ -106,6 +139,8 @@ const handleSubmit = async (e) => {
 
   // ✅ NAVIGATE AFTER API SUCCESS
   navigate("/service", { state: finalData });
+ 
+
 };
 
 
@@ -125,7 +160,7 @@ const handleSubmit = async (e) => {
           placeholder="Enter phone number"
           value={formData.phone}
           onChange={handleChange}
-        
+          onBlur={checkPhoneNumber}
           required
         />
         {formData.phone && (
